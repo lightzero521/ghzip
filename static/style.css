@@ -1,0 +1,384 @@
+/* ghzip 样式：跟随系统深浅色，移动端优先 */
+
+/* 这条必须在最前面：HTML 的 hidden 属性只带 display:none 的默认样式，
+   会被下面 .result { display: flex } 之类的规则覆盖，导致本该隐藏的
+   区块一直显示出来。 */
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1a1d21;
+  --text-dim: #6b7280;
+  --border: #e3e6ea;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --ok: #16a34a;
+  --err: #dc2626;
+  --err-bg: #fef2f2;
+  --err-border: #fecaca;
+  --fill: #2563eb;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --card: #171a20;
+    --text: #e6e8eb;
+    --text-dim: #9198a3;
+    --border: #262b33;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --ok: #22c55e;
+    --err: #f87171;
+    --err-bg: #2a1618;
+    --err-border: #4c2226;
+    --fill: #3b82f6;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px 56px;
+}
+
+/* ---------------- header ---------------- */
+
+header { margin-bottom: 28px; }
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+
+.sub {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+/* ---------------- 输入区 ---------------- */
+
+form { margin-bottom: 20px; }
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+#url {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+#url::placeholder {
+  color: var(--text-dim);
+  font-family: inherit;
+}
+
+#url:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+#submit {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 550;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background .15s;
+  white-space: nowrap;
+}
+
+#submit:hover:not(:disabled) { background: var(--accent-hover); }
+
+#submit:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* ---------------- 卡片 ---------------- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+/* ---------------- 错误 ---------------- */
+
+.error {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--err);
+  background: var(--err-bg);
+  border: 1px solid var(--err-border);
+  border-radius: var(--radius);
+}
+
+/* ---------------- 进度 ---------------- */
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stage {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 550;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.percent {
+  flex: 0 0 auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.spinner {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.bar {
+  height: 7px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0;
+  background: var(--fill);
+  border-radius: 999px;
+  transition: width .35s ease;
+}
+
+.detail {
+  margin-top: 9px;
+  font-size: 13px;
+  color: var(--text-dim);
+  min-height: 20px;
+}
+
+/* ---------------- 结果 ---------------- */
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.result-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ok {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  border-radius: 50%;
+}
+
+.result-text { min-width: 0; }
+
+.result-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--ok);
+}
+
+.filename {
+  font-size: 14px;
+  font-weight: 550;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filesize {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.btn-download {
+  flex: 0 0 auto;
+  display: inline-block;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #fff;
+  background: var(--ok);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: filter .15s;
+}
+
+.btn-download:hover { filter: brightness(1.08); }
+
+/* ---------------- 历史 ---------------- */
+
+.history { margin-top: 28px; }
+
+.history h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.history-list li:last-child { border-bottom: none; }
+
+.h-history-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.h-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.h-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.h-link {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 7px;
+  transition: background .15s;
+}
+
+.h-link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+.h-fail {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--err);
+}
+
+/* ---------------- footer ---------------- */
+
+footer {
+  margin-top: 36px;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: left;
+}
+
+/* ---------------- 移动端 ---------------- */
+
+@media (max-width: 560px) {
+  main { padding: 26px 16px 40px; }
+
+  h1 { font-size: 20px; }
+
+  .input-row { flex-direction: column; }
+
+  #submit { width: 100%; }
+
+  .result { flex-direction: column; align-items: stretch; }
+
+  .btn-download { text-align: center; }
+}

@@ -1,0 +1,33 @@
+# ghzip 部署用 compose —— 只从已加载的镜像启动，不构建。
+#
+# 适用场景：目标机器上只有镜像 tar 包（docker load 进来），没有源码。
+# 如果是在源码目录里用，请用同级的 docker-compose.yml（那个带 build）。
+#
+# 用法：
+#   docker load -i ghzip-2.0.tar.gz
+#   docker compose -f docker-compose.deploy.yml up -d
+
+services:
+  ghzip:
+    image: ghzip:2.0
+    container_name: ghzip
+    restart: unless-stopped
+
+    # 运行时身份跟随宿主用户，否则管理页改配置写不进 bind mount 的 config.toml
+    user: "${GHZIP_UID:-1000}:${GHZIP_GID:-1000}"
+
+    network_mode: host
+
+    volumes:
+      - ./config.toml:/app/config.toml
+      - ./data:/app/data
+
+    environment:
+      TZ: Asia/Shanghai
+      HOME: /app/data
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ghzip 管理</title>
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+
+<!-- ==================== 登录 ==================== -->
+<div id="login-view" class="login-wrap" hidden>
+  <form id="login-form" class="login-card" autocomplete="off">
+    <h1>管理登录</h1>
+    <p class="login-sub">输入管理密码即可，无需用户名</p>
+    <input id="password" type="password" placeholder="管理密码"
+           autocomplete="current-password" required>
+    <button type="submit" id="login-btn">登录</button>
+    <div id="login-error" class="error" hidden></div>
+  </form>
+</div>
+
+<!-- ==================== 面板 ==================== -->
+<div id="panel-view" hidden>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">ghzip 管理</span>
+      <span id="uptime" class="brand-meta"></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-refresh" class="btn btn-ghost">刷新</button>
+      <button id="btn-logout" class="btn btn-ghost">退出</button>
+    </div>
+  </header>
+
+  <!-- 概览 -->
+  <section class="cards" id="stat-cards">
+    <div class="stat"><div class="stat-num" id="stat-running">–</div><div class="stat-label">运行中</div></div>
+    <div class="stat"><div class="stat-num" id="stat-queued">–</div><div class="stat-label">排队</div></div>
+    <div class="stat warn"><div class="stat-num" id="stat-stalled">–</div><div class="stat-label">疑似卡死</div></div>
+    <div class="stat"><div class="stat-num" id="stat-done">–</div><div class="stat-label">已完成</div></div>
+    <div class="stat"><div class="stat-num" id="stat-failed">–</div><div class="stat-label">失败</div></div>
+    <div class="stat"><div class="stat-num" id="stat-disk">–</div><div class="stat-label">磁盘可用</div></div>
+  </section>
+
+  <!-- 标签页 -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="jobs">任务队列</button>
+    <button class="tab" data-tab="storage">存储清理</button>
+    <button class="tab" data-tab="config">配置</button>
+    <button class="tab" data-tab="logs">服务日志</button>
+  </nav>
+
+  <!-- 任务队列 -->
+  <section class="tab-panel" id="tab-jobs">
+    <div class="panel-head">
+      <span class="panel-title">任务队列</span>
+      <div class="panel-actions">
+        <label class="switch"><input type="checkbox" id="auto-refresh" checked> 自动刷新</label>
+        <button class="btn btn-ghost btn-sm" id="btn-clear-finished">清空已结束记录</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>仓库</th><th>状态</th><th>进度</th><th>阶段 / 详情</th>
+            <th>来源 IP</th><th>耗时</th><th>日志</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="job-rows"></tbody>
+      </table>
+    </div>
+    <p class="hint-line" id="jobs-hint"></p>
+  </section>
+
+  <!-- 存储清理 -->
+  <section class="tab-panel" id="tab-storage" hidden>
+    <div class="panel-head">
+      <span class="panel-title">存储占用与清理</span>
+      <button class="btn btn-ghost btn-sm" id="btn-storage-refresh">重新统计</button>
+    </div>
+
+    <div class="store-grid">
+      <div class="store-card">
+        <div class="store-head"><span>zip 缓存</span><span class="store-num" id="cache-count">–</span></div>
+        <div class="store-path" id="cache-path"></div>
+        <div class="store-bytes" id="cache-bytes">–</div>
+        <div class="store-actions">
+          <button class="btn btn-sm btn-ghost" data-purge="cache" data-mode="older_than">清理 24 小时前的</button>
+          <button class="btn btn-sm btn-danger" data-purge="cache" data-mode="all">全部清空</button>
+        </div>
+      </div>
+
+      <div class="store-card">
+        <div class="store-head"><span>临时工作区</span><span class="store-num" id="work-count">–</span></div>
+        <div class="store-path" id="work-path"></div>
+        <div class="store-bytes" id="work-bytes">–</div>
+        <div class="store-actions">
+          <button class="btn btn-sm btn-ghost" data-purge="work" data-mode="orphans">清理残留（无任务在用）</button>
+          <button class="btn btn-sm btn-danger" data-purge="work" data-mode="all">全部清空</button>
+        </div>
+      </div>
+
+      <div class="store-card">
+        <div class="store-head"><span>LFS 对象存储</span><span class="store-num" id="lfs-count">–</span></div>
+        <div class="store-path" id="lfs-path"></div>
+        <div class="store-bytes" id="lfs-bytes">–</div>
+        <div class="store-actions">
+          <button class="btn btn-sm btn-danger" data-purge="lfs" data-mode="all">全部清空</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="orphan-box" class="notice" hidden></div>
+  </section>
+
+  <!-- 配置 -->
+  <section class="tab-panel" id="tab-config" hidden>
+    <div class="panel-head">
+      <span class="panel-title">配置</span>
+      <div class="panel-actions">
+        <button class="btn btn-primary btn-sm" id="btn-save-config">保存改动</button>
+      </div>
+    </div>
+    <p class="hint-line" id="config-path-line"></p>
+    <div id="config-form" class="config-form"></div>
+    <div id="config-msg" class="notice" hidden></div>
+  </section>
+
+  <!-- 日志 -->
+  <section class="tab-panel" id="tab-logs" hidden>
+    <div class="panel-head">
+      <span class="panel-title">服务日志</span>
+      <div class="panel-actions">
+        <select id="log-lines" class="select">
+          <option value="100">最近 100 行</option>
+          <option value="300" selected>最近 300 行</option>
+          <option value="1000">最近 1000 行</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" id="btn-log-refresh">刷新</button>
+      </div>
+    </div>
+    <pre id="log-box" class="log-box">点「刷新」加载</pre>
+  </section>
+
+</div>
+
+<!-- 任务日志弹层 -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <span id="modal-title">任务日志</span>
+      <button id="modal-close" class="btn btn-ghost btn-sm">关闭</button>
+    </div>
+    <pre id="modal-body" class="log-box"></pre>
+  </div>
+</div>
+
+<!-- 轻提示 -->
+<div id="toast" class="toast" hidden></div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

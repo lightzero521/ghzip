@@ -1,0 +1,15 @@
+# 运行时数据与构建产物
+data/
+__pycache__/
+*.pyc
+*.log
+.venv/
+venv/
+
+# 镜像与部署包（用 docker save 现做，不入库）
+*.tar
+*.tar.gz
+
+# 本机调试用的临时脚本与配置备份
+audit_*.sh
+config.toml.bak*

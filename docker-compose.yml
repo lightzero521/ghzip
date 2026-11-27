@@ -1,0 +1,61 @@
+# ghzip docker-compose
+#
+# 两个刻意的选择：
+#
+# 1) network_mode: host
+#    端口只在 config.toml 里配一处，compose 里不再重复写 8091，避免
+#    「改了配置文件但忘了改端口映射」这种坑。Linux 下 host 网络没有副作用；
+#    如果你的环境不支持（Docker Desktop / macOS），见文件末尾的替代写法。
+#
+# 2) 全部用 bind mount，不用 named volume
+#    config.toml 和 data/ 都直接落在宿主机的项目目录里。重建容器、删卷、
+#    备份迁移都不会丢配置，也能直接用宿主机的编辑器、ls、tar 去看去改。
+
+services:
+  ghzip:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # 对齐宿主机用户 UID，否则管理页改配置会因为权限写不进去。
+        # 用 `id -u` 查到自己的 UID 后改这里（或导出 UID 环境变量）。
+        UID: "${GHZIP_UID:-1000}"
+        GID: "${GHZIP_GID:-1000}"
+    image: ghzip:2.0
+    container_name: ghzip
+    restart: unless-stopped
+
+    # 运行时身份跟随宿主用户。镜像里虽然 bake 了一个 UID，但换机器部署时
+    # 宿主用户 UID 几乎肯定不同，不在运行时覆盖的话，管理页改配置会因权限
+    # 写不进 bind mount 的 config.toml。
+    user: "${GHZIP_UID:-1000}:${GHZIP_GID:-1000}"
+
+    network_mode: host
+
+    volumes:
+      # 配置文件：必须可写，管理页改密码/标题要写回这个文件
+      - ./config.toml:/app/config.toml
+      # 所有运行时数据（zip 缓存、临时工作区、LFS 对象、日志）
+      - ./data:/app/data
+
+    environment:
+      # 只设时区和 HOME。不通过环境变量传任何应用配置（应用配置只在 config.toml）。
+      # HOME 指到 data 目录：git 偶尔要往 HOME 里写配置，镜像里的 /app 对
+      # 非构建时的 UID 是只读的，data 目录才是任何 UID 都能写的。
+      TZ: Asia/Shanghai
+      HOME: /app/data
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ----------------------------------------------------------------------
+# 如果你的环境不支持 host 网络，把上面的 network_mode 删掉，改成端口映射。
+# 注意此时 config.toml 里的 port 必须和这里右边的容器端口一致：
+#
+#     ports:
+#       - "8091:8091"
+#
+# ----------------------------------------------------------------------

@@ -1,0 +1,108 @@
+# ======================================================================
+#  ghzip —— GitHub 仓库打包下载服务（支持 LFS）
+#
+#  这是唯一的配置文件。所有可调参数都在这里，不依赖环境变量。
+#  改完需要重启服务生效 —— 管理页面里改的配置会自动写回本文件并立即生效。
+#
+#  相对路径（如 data/cache）按 **本文件所在目录** 解析。
+# ======================================================================
+
+[server]
+# 监听地址。0.0.0.0 = 所有网卡，内网其他机器可访问
+host = "0.0.0.0"
+
+# 监听端口。Docker 部署用 host 网络时，改这里就够了，不用动 compose
+port = 8091
+
+
+[ui]
+# 网页标题（浏览器标签 + 页面大标题）
+title = "GitHub 仓库下载"
+
+# 页面副标题
+subtitle = "支持 LFS 大文件 · 打包成完整的 zip"
+
+# 前台是否显示「最近打包」列表
+show_history = true
+
+# 最近打包列表最多显示几条
+history_limit = 30
+
+
+[limits]
+# 单仓库大小上限（MB）。用 GitHub API 的 size 字段预判，超过直接拒绝
+max_repo_size_mb = 2048
+
+# 同时进行的打包任务数。调大更占带宽和磁盘
+max_concurrent_jobs = 2
+
+# 单个任务总超时（秒）
+job_timeout_seconds = 1200
+
+# git clone 超时（秒）
+clone_timeout_seconds = 900
+
+# git lfs pull 超时（秒）。LFS 大文件多的时候要留足
+lfs_timeout_seconds = 900
+
+# 内存里最多保留多少个任务记录，超出则淘汰最旧的已完成任务
+max_jobs_in_memory = 200
+
+# 任务多久没有进度更新就算「疑似卡死」（秒）
+# 看门狗会先标记可疑，超过 2 倍时长则自动杀掉进程组并记录原因
+stall_threshold_seconds = 180
+
+
+[storage]
+# 打包好的 zip 缓存目录
+cache_dir = "data/cache"
+
+# 临时工作区（clone 下来的仓库放这里，打完包立即删除）
+work_dir = "data/work"
+
+# Git LFS 对象的共享存储。多个仓库共用，避免同一大文件存多份
+lfs_dir = "data/lfs"
+
+# zip 缓存保留时长（小时）。0 = 永久保留
+cache_ttl_hours = 168
+
+# 缓存总容量上限（GB），超出后按最久未访问优先清理
+max_cache_gb = 50
+
+
+[github]
+# SSRF 白名单：只允许从这些域名 clone，防止服务被当成内网代理
+allowed_hosts = ["github.com", "www.github.com"]
+
+# 是否把 .git 目录也打进 zip
+# 默认排除：.git 可能几百 MB，且大多数下载者只需要工作区文件
+include_git_dir = false
+
+
+[admin]
+# 管理密码（登录 /admin 用，无需用户名）。默认 admin，登录后可在管理页改。
+# 改成空字符串 = 关闭整个管理功能（/admin 直接返回 404）
+password = "admin"
+
+# 登录会话有效期（小时）
+session_hours = 12
+
+# 连续登录失败多少次锁定该 IP
+max_login_fails = 5
+
+# 锁定持续时长（分钟）
+lockout_minutes = 5
+
+# 管理页是否允许重试失败的任务
+allow_retry = true
+
+# 管理页是否允许清理缓存和过程文件
+allow_purge = true
+
+
+[logging]
+# 日志级别：DEBUG / INFO / WARNING / ERROR
+level = "INFO"
+
+# 每个任务在内存里保留多少行日志（管理页查看单任务日志用）
+job_log_lines = 500

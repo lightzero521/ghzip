@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub 仓库下载</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>GitHub 仓库下载</h1>
+    <p class="sub">支持 LFS 大文件 · 打包成完整的 zip</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <div class="input-row">
+      <input id="url" type="text" inputmode="url" spellcheck="false"
+             placeholder="粘贴 GitHub 仓库链接" aria-label="GitHub 仓库链接">
+      <button id="submit" type="submit">开始打包</button>
+    </div>
+  </form>
+
+  <div id="error" class="error" hidden></div>
+
+  <section id="progress" class="card progress" hidden aria-live="polite">
+    <div class="progress-head">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="stage" class="stage">准备中…</span>
+      <span id="percent" class="percent">0%</span>
+    </div>
+    <div class="bar"><div id="fill" class="fill"></div></div>
+    <div id="detail" class="detail"></div>
+  </section>
+
+  <section id="result" class="card result" hidden>
+    <div class="result-main">
+      <svg class="ok" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+      <div class="result-text">
+        <div class="result-title">打包完成</div>
+        <div id="filename" class="filename"></div>
+        <div id="filesize" class="filesize"></div>
+      </div>
+    </div>
+    <a id="download" class="btn-download" href="#">下载 zip</a>
+  </section>
+
+  <section id="history-wrap" class="history" hidden>
+    <h2>最近打包</h2>
+    <ul id="history" class="history-list"></ul>
+  </section>
+
+  <footer>
+    <span id="hint-limit"></span>
+  </footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
